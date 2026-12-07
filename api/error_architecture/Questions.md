@@ -100,4 +100,41 @@
 
 # Question 20: How could you use `error.config` to let the interceptor recognize that the failed request was the log request, so that it skips its logging logic? Describe what you would check, and where that value would come from.
 
--
+- ok after searching i will include a line
+
+```js
+isLogRequest: true;
+```
+
+which will doesn't affect the backend but if it returns to the frontned i will check in the axios interceptor on error if (isLogRequest) Promise.reject()
+
+# Question 21: Write the error handler of your response interceptor so that it skips its logging logic when the failed request was the log request, and still passes the failure on to whoever made that request. Use real syntax, including where the flag is read from and what the handler returns on each path.
+
+apiClient.interceptors.response.use(
+(res) => res,
+(error: AxiosError) => {
+if (error.config?.url?.includes('/log')) {
+console.log('');
+Promise.reject();
+return;
+}
+
+    // else if there is any error it will be directed to fire a new log req
+
+},
+);
+
+# Question 27: The API returns a 401 for one request and a 403 for another. What should the frontend do differently in each case? Think about what the user sees or where they end up.
+
+first meaning:
+401 => the server doesn't know who are you
+403 => the server know you but you don't have the permision
+
+second 401 senario:
+if user is logged in the frontend must send a request to refresh the token and if there isn't it must log the user out
+if the user is logged out already nothing happen
+and doesn't send any retries
+
+third 403 senario:
+if the user trying to delete or do anything it will returns 403 which the frontend tells the user you don't have the permision and return the data if there is an optimistic updates
+and never retries
